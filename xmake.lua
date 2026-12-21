@@ -484,13 +484,13 @@ target("turn_relay_probe")
 
 -- Headless synthetic host/controller used by ../scripts/verify.sh.
 local repo_root = path.join(os.projectdir(), "..")
-if os.isfile(path.join(repo_root, "scripts/e2e/nexdesk_e2e_peer.cpp")) then
-    target("nexdesk_e2e_peer")
+if os.isfile(path.join(repo_root, "scripts/e2e/steerdesk_e2e_peer.cpp")) then
+    target("steerdesk_e2e_peer")
         set_kind("binary")
         set_default(false)
         add_deps("minirtc")
         add_packages("nlohmann_json")
-        add_files(path.join(repo_root, "scripts/e2e/nexdesk_e2e_peer.cpp"),
+        add_files(path.join(repo_root, "scripts/e2e/steerdesk_e2e_peer.cpp"),
             path.join(repo_root, "desktop/libs/wire/src/remote_action.cpp"))
         add_includedirs(path.join(repo_root, "desktop/libs/wire/include"))
     target_end()

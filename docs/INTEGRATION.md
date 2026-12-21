@@ -37,7 +37,7 @@ Windows 可使用 `--USE_CUDA=true` 配合 `CUDA_PATH` 或 `--CUDA_DIR` 指定 S
 
 ### iOS
 
-当前 NexDesk iOS 集成使用 **iOS 16.0+、arm64 真机**。在 macOS 终端的 MiniRTC 根目录执行：
+当前 SteerDesk iOS 集成使用 **iOS 16.0+、arm64 真机**。在 macOS 终端的 MiniRTC 根目录执行：
 
 ```sh
 xmake f -c -p iphoneos -a arm64 -m release \
@@ -45,7 +45,7 @@ xmake f -c -p iphoneos -a arm64 -m release \
 xmake b minirtc
 ```
 
-此命令生成 iOS 静态库，不会生成 App 或 XCFramework，也不代表模拟器构建已验证。切回桌面构建时应重新配置目标平台。Xcode 工程的依赖合并、链接和 SDK 环境处理可参考 NexDesk 的 [iOS 构建脚本](https://github.com/kunkundi/nexdesk/blob/HEAD/apps/ios/scripts/build_minirtc_ios.sh)。
+此命令生成 iOS 静态库，不会生成 App 或 XCFramework，也不代表模拟器构建已验证。切回桌面构建时应重新配置目标平台。Xcode 工程的依赖合并、链接和 SDK 环境处理可参考 SteerDesk 的 [iOS 构建脚本](https://github.com/kunkundi/steerdesk/blob/HEAD/apps/ios/scripts/build_minirtc_ios.sh)。
 
 ### Android
 
@@ -63,7 +63,7 @@ AV1 发送端设置 `params.av1_encoding = true`，添加视频流后提交 NV12
 
 ### HarmonyOS
 
-仓库已包含 `harmony` 平台的 Xmake 构建路径、依赖配方，以及带软件回退的 H.264 / AV1 原生解码器；编码当前使用 OpenH264 / SVT-AV1。SDK 选择和应用集成见 NexDesk 的 [鸿蒙构建说明](https://github.com/kunkundi/nexdesk/blob/HEAD/apps/harmony/README.md)。真机能力受 SDK、权限与硬件解码器影响，当前按开发集成使用。
+仓库已包含 `harmony` 平台的 Xmake 构建路径、依赖配方，以及带软件回退的 H.264 / AV1 原生解码器；编码当前使用 OpenH264 / SVT-AV1。SDK 选择和应用集成见 SteerDesk 的 [鸿蒙构建说明](https://github.com/kunkundi/steerdesk/blob/HEAD/apps/harmony/README.md)。真机能力受 SDK、权限与硬件解码器影响，当前按开发集成使用。
 
 ### 选项与产物
 
@@ -259,7 +259,7 @@ MiniRtcVideoBitrateEstimate EstimateScreenVideo(void) {
 
 ### 会话 ICE 配置
 
-当前客户端上报 `ice_config_version: 1`，由服务端为每次连接下发带有效期的完整 `ice` 列表，替代本地 STUN / TURN 地址。额外或备用节点应配置在服务端的 `NEXDESK_ICE_SERVERS`。显式空列表表示仅使用本地候选；强制中继模式仍要求列表中存在匹配的 TURN 节点。
+当前客户端上报 `ice_config_version: 1`，由服务端为每次连接下发带有效期的完整 `ice` 列表，替代本地 STUN / TURN 地址。额外或备用节点应配置在服务端的 `STEERDESK_ICE_SERVERS`。显式空列表表示仅使用本地候选；强制中继模式仍要求列表中存在匹配的 TURN 节点。
 
 协商该能力后，MiniRTC 会拒绝缺失、格式错误或过期的会话配置。兼容旧服务端时可接收未过期的旧 `turn` 凭据；两种有效配置都没有时，连接建立失败。`MiniRtcParams` 的静态地址不会覆盖服务端列表。实现见 [连接配置](../src/pc/peer_connection.cpp) 与 [ICE 数据结构](../src/ice/ice_server_config.h)。
 
@@ -273,7 +273,7 @@ MiniRtcVideoBitrateEstimate EstimateScreenVideo(void) {
 | `MiniRtcTurnForceTcp` | 仅 TURN TCP 中继 |
 | `MiniRtcTurnForceUdpTcp` | 仅中继，使用服务端下发的 UDP / TCP；可用候选优先 UDP |
 
-- 与当前 NexDesk Server 配合时，登录和协商消息会携带临时 TURN 凭据。库收到时校验 `host`、`port`、`username`、`password`、`expires_at`，更新后续连接配置；无需把 `COTURN_AUTH_SECRET` 写入应用。
+- 与当前 SteerDesk Server 配合时，登录和协商消息会携带临时 TURN 凭据。库收到时校验 `host`、`port`、`username`、`password`、`expires_at`，更新后续连接配置；无需把 `COTURN_AUTH_SECRET` 写入应用。
 - 示例参数将静态 TURN 地址与用户名 / 密码留空，使用服务端下发值。需要中继时，服务端必须正确配置 Coturn、公布可达地址并签发有效凭据；`MiniRtcTurnAutoUdpTcp` 本身不会部署中继服务。
 - 桌面 libnice 构建启用 UPnP，可在非强制中继模式尝试网关映射。iOS、Android 和 HarmonyOS 配方禁用 UPnP；实际映射能力还取决于网关。
 - 使用 Trickle ICE 时，发起端在 Offer 成功交给信令层后开始收集本地和 STUN 候选。处理有效 Answer 后才按序发出候选并启动 TURN。代理、强制中继、可靠 ICE 和指定地址直连沿用原时序。设置 `MINIRTC_ICE_EARLY_GATHER=0` 可关闭提前收集。提前取消可能多产生 STUN 请求。
@@ -294,7 +294,7 @@ MiniRtcVideoBitrateEstimate EstimateScreenVideo(void) {
 
 ### TLS 与 INI 配置
 
-信令通过 WSS 连接，证书验证使用系统信任能力。自签服务端需要在运行应用的设备上信任根证书；排查证书有效期与主机名 / IP，证书错误通过 `MiniRtcSignalTlsCertError` 报告。服务部署和端口说明见 [NexDesk Server](https://github.com/kunkundi/nexdesk-server)。
+信令通过 WSS 连接，证书验证使用系统信任能力。自签服务端需要在运行应用的设备上信任根证书；排查证书有效期与主机名 / IP，证书错误通过 `MiniRtcSignalTlsCertError` 报告。服务部署和端口说明见 [SteerDesk Server](https://github.com/kunkundi/steerdesk-server)。
 
 `use_cfg_file=true` 时，从 `cfg_path` 指向的 INI 读取服务器与媒体配置，直接填写的对应 `MiniRtcParams` 字段不会作为逐项回退值。`cfg_path` 是固定字符数组，应复制路径内容；回调、`user_id`、`user_data` 仍由 `MiniRtcParams` 提供。
 
@@ -316,7 +316,7 @@ MiniRtcVideoBitrateEstimate EstimateScreenVideo(void) {
 
 用 `xmake build turn_policy_test` 构建并执行 `xmake run turn_policy_test` 验证 TURN 模式，并按 [ICE 测试说明](../tests/ice/README.md) 运行 Coturn 联调。[旧 PeerConnection 示例](../tests/peerconnection/host.cpp) 使用已移除的接口。
 
-验证集成时，至少构建目标平台并完成两端登录、直连 / 强制 TURN、媒体收发、数据收发与退出重连。公开头文件的编译检查不能替代这些网络和媒体测试。实际应用可参考 NexDesk 的 [桌面集成](https://github.com/kunkundi/nexdesk/blob/HEAD/apps/desktop/src/gui/runtime/gui_runtime.cpp) 和 [iOS 桥接](https://github.com/kunkundi/nexdesk/blob/HEAD/apps/ios/NexDeskMobile/Bridge/NexDeskRTCBridge.h)。
+验证集成时，至少构建目标平台并完成两端登录、直连 / 强制 TURN、媒体收发、数据收发与退出重连。公开头文件的编译检查不能替代这些网络和媒体测试。实际应用可参考 SteerDesk 的 [桌面集成](https://github.com/kunkundi/steerdesk/blob/HEAD/apps/desktop/src/gui/runtime/gui_runtime.cpp) 和 [iOS 桥接](https://github.com/kunkundi/steerdesk/blob/HEAD/apps/ios/SteerDeskMobile/Bridge/SteerDeskRTCBridge.h)。
 
 ### 当前中继协议
 

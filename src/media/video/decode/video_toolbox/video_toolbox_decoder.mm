@@ -226,9 +226,9 @@ VideoToolboxDecoder::Impl::~Impl() {
 int VideoToolboxDecoder::Impl::Init() {
 #if defined(SAVE_DECODED_NV12_STREAM) || defined(SAVE_RECEIVED_H264_STREAM)
 #if defined(MINIRTC_IOS)
-  std::string log_dir = std::string(getenv("TMPDIR")) + "/NexDesk/";
+  std::string log_dir = std::string(getenv("TMPDIR")) + "/SteerDesk/";
 #else
-  std::string log_dir = std::string(getenv("HOME")) + "/Library/Logs/NexDesk/";
+  std::string log_dir = std::string(getenv("HOME")) + "/Library/Logs/SteerDesk/";
   // Create directory if not exists
   std::string mkdir_cmd = "mkdir -p " + log_dir;
   system(mkdir_cmd.c_str());

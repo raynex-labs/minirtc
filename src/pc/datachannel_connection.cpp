@@ -618,7 +618,7 @@ DataChannelConnection::CreateDataChannelConnection(
         ::rtc::DataChannelInit init;
         // Preserve the existing file-channel contract for released web clients.
         const bool legacy_file = stream_id == "file" || stream_id == "file_feedback";
-        if (legacy_file) init.protocol = "nexdesk-file-v1";
+        if (legacy_file) init.protocol = "steerdesk-file-v1";
         if (!reliable) {
           init.reliability.unordered = true;
           init.reliability.maxRetransmits = 0;
@@ -728,7 +728,7 @@ std::shared_ptr<::rtc::DataChannel> DataChannelConnection::AddData(
   ::rtc::DataChannelInit control_init;
   // Advertise support through DCEP metadata, before the browser sends JSON.
   // Legacy hosts leave this empty, so new browsers can stay silent with them.
-  control_init.protocol = "nexdesk-control-v1";
+  control_init.protocol = "steerdesk-control-v1";
   auto dc = peer_connection->createDataChannel("ping-pong", control_init);
   dc->onOpen(onOpen);
 
@@ -759,23 +759,23 @@ std::shared_ptr<::rtc::DataChannel> DataChannelConnection::AddData(
         motion_init.reliability.unordered = true;
         motion_init.reliability.maxRetransmits = 0;
         auto motion = owner->GetPeerConnection()->createDataChannel(
-            "nexdesk-input-v1", motion_init);
+            "steerdesk-input-v1", motion_init);
         motion->onMessage([input](auto data) {
           if (std::holds_alternative<std::string>(data))
             input->Deliver(std::get<std::string>(data), true);
         });
-        owner->AddDataStream("nexdesk-input-v1", motion);
+        owner->AddDataStream("steerdesk-input-v1", motion);
         ::rtc::DataChannelInit qos_init;
         qos_init.reliability.unordered = true;
         qos_init.reliability.maxPacketLifeTime = std::chrono::milliseconds(500);
         auto qos = owner->GetPeerConnection()->createDataChannel(
-            "nexdesk-qos-v1", qos_init);
+            "steerdesk-qos-v1", qos_init);
         qos->onMessage([transport](auto data) {
           if (auto owner = transport.lock();
               owner && std::holds_alternative<std::string>(data))
             owner->ProcessBrowserFeedback(std::get<std::string>(data));
         });
-        owner->AddDataStream("nexdesk-qos-v1", qos);
+        owner->AddDataStream("steerdesk-qos-v1", qos);
       } catch (const std::exception& error) {
         LOG_WARN("Could not enable browser QoS channels: {}", error.what());
       }
