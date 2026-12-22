@@ -16,6 +16,10 @@ package("libyuv")
         end
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
 
+        -- Upstream libyuv auto-detects a host JPEG after 2025.8. A host
+        -- library never belongs in a cross build or the app bundle.
+        table.insert(configs, "-DCMAKE_DISABLE_FIND_PACKAGE_JPEG=ON")
+
         if package:is_plat("macosx") then
             -- Match SteerDesk's minimum supported macOS version for all objects.
             table.insert(configs, "-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0")
